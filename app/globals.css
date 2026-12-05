@@ -1,26 +1,123 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@custom-variant dark (&:is(.dark *));
 
 @theme inline {
+  /* Typography */
+  --font-sans: var(--font-inter);
+  --font-heading: var(--font-inter-tight);
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* LeadZen brand palette */
+  --color-ink: var(--lz-ink);
+  --color-forest: var(--lz-forest);
+  --color-forest-deep: var(--lz-forest-deep);
+  --color-moss: var(--lz-moss);
+  --color-sage: var(--lz-sage);
+  --color-cream: var(--lz-cream);
+  --color-paper: var(--lz-paper);
+  --color-linen: var(--lz-linen);
+  --color-mist: var(--lz-mist);
+  --color-stone: var(--lz-stone);
+  --color-gold: var(--lz-gold);
+
+  /* shadcn tokens */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+:root {
+  /* Brand */
+  --lz-ink: #263328;
+  --lz-forest: #2c3a2e;
+  --lz-forest-deep: #232f25;
+  --lz-moss: #3d5a40;
+  --lz-sage: #8f9f86;
+  --lz-cream: #f4efe6;
+  --lz-paper: #f8f7f3;
+  --lz-linen: #f0ebe3;
+  --lz-mist: #efeee9;
+  --lz-stone: #e6e5dd;
+  --lz-gold: #c9a86a;
+
+  /* shadcn semantic tokens mapped onto the brand */
+  --background: var(--lz-paper);
+  --foreground: var(--lz-ink);
+  --card: #ffffff;
+  --card-foreground: var(--lz-ink);
+  --popover: #fbfaf7;
+  --popover-foreground: var(--lz-ink);
+  --primary: var(--lz-ink);
+  --primary-foreground: var(--lz-paper);
+  --secondary: var(--lz-stone);
+  --secondary-foreground: var(--lz-ink);
+  --muted: var(--lz-mist);
+  --muted-foreground: #5d6a5e;
+  --accent: var(--lz-stone);
+  --accent-foreground: var(--lz-ink);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: #d9d8cf;
+  --input: #d3d2c8;
+  --ring: var(--lz-sage);
+  --radius: 0.625rem;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply scroll-smooth font-sans;
+    scroll-padding-top: 6rem;
+  }
+  body {
+    @apply bg-background text-foreground;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer utilities {
+  /* Page content container */
+  .shell {
+    @apply mx-auto w-full max-w-[1600px] px-6 sm:px-10 lg:px-16 xl:px-20;
+  }
+  /* Small uppercase label used above section headings */
+  .eyebrow {
+    @apply text-[11px] font-medium tracking-[0.28em] uppercase;
+  }
+  /* Large display headings with tight tracking */
+  .display {
+    @apply font-heading font-normal tracking-[-0.045em];
+    line-height: 0.98;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
