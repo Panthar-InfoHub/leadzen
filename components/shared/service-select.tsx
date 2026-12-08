@@ -15,6 +15,7 @@ type ServiceSelectProps = {
   value: string | null;
   onChange: (value: string | null) => void;
   invalid?: boolean;
+  describedBy?: string;
   className?: string;
 };
 
@@ -23,6 +24,7 @@ export function ServiceSelect({
   value,
   onChange,
   invalid,
+  describedBy,
   className,
 }: ServiceSelectProps) {
   return (
@@ -34,6 +36,7 @@ export function ServiceSelect({
       <SelectTrigger
         id={id}
         aria-invalid={invalid}
+        aria-describedby={describedBy}
         className={cn(
           "h-12! w-full rounded-none border-ink/15 bg-white px-4 text-base text-ink focus-visible:border-ink/40 focus-visible:ring-ink/10",
           className

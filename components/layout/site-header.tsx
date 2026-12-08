@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useMotionValueEvent, useScroll } from "motion/react";
 
+import { AuthNavControl } from "@/components/auth/auth-nav-control";
 import { MobileNav } from "@/components/layout/mobile-nav";
 import { navLinkClass } from "@/components/layout/nav-styles";
 import { ServicesMenu } from "@/components/layout/services-menu";
@@ -44,8 +45,9 @@ export function SiteHeader() {
           className="col-start-1 justify-self-start text-ink lg:col-start-2 lg:justify-self-center"
         />
 
-        {/* Right: CTA + mobile trigger */}
-        <div className="col-start-3 flex items-center justify-end gap-2">
+        {/* Right: Auth entry + CTA + mobile trigger */}
+        <div className="col-start-3 flex items-center justify-end gap-4 sm:gap-6">
+          <AuthNavControl />
           <QuoteButton
             variant="brand"
             size="pill-sm"
