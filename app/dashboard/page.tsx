@@ -13,6 +13,10 @@ import { SITE } from "@/lib/site-data";
 export const metadata: Metadata = {
   title: `Dashboard — ${SITE.name}`,
   description: `Manage your authenticated ${SITE.name} account.`,
+  robots: {
+    index: false,
+    follow: false,
+  },
 };
 
 function getInitials(name: string | null | undefined): string {

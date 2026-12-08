@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Inter, Inter_Tight } from "next/font/google";
 
 import { Toaster } from "@/components/ui/sonner";
+import { SITE } from "@/lib/site-data";
+import { getSiteUrl } from "@/lib/site-url";
 import "./globals.css";
 
 const inter = Inter({
@@ -14,10 +16,26 @@ const interTight = Inter_Tight({
   subsets: ["latin"],
 });
 
+const title = "LeadZen — A calmer way to find your next right step";
+const description =
+  "Explore essential services, compare your options, and move forward with confidence. Health & life, auto & home, home services, finance, legal help, Medicare, and travel.";
+
 export const metadata: Metadata = {
-  title: "LeadZen — A calmer way to find your next right step",
-  description:
-    "Explore essential services, compare your options, and move forward with confidence. Health & life, auto & home, home services, finance, legal help, Medicare, and travel.",
+  metadataBase: getSiteUrl(),
+  title,
+  description,
+  openGraph: {
+    type: "website",
+    siteName: SITE.name,
+    title,
+    description,
+    url: "/",
+  },
+  twitter: {
+    card: "summary",
+    title,
+    description,
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

@@ -35,9 +35,22 @@ export function QuoteForm({ initialServiceId, onSubmitted }: QuoteFormProps) {
   const [details, setDetails] = React.useState("");
   const [errors, setErrors] = React.useState<FieldErrors<QuoteFields>>({});
   const [submitting, setSubmitting] = React.useState(false);
+  const submittingRef = React.useRef(false);
+  const timerRef = React.useRef<number | null>(null);
+
+  React.useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) {
+        window.clearTimeout(timerRef.current);
+      }
+      submittingRef.current = false;
+    };
+  }, []);
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (submittingRef.current) return;
+
     const next: FieldErrors<QuoteFields> = {
       service: service ? undefined : "Choose a service.",
       name: validateRequired(name, "Full name"),
@@ -49,8 +62,11 @@ export function QuoteForm({ initialServiceId, onSubmitted }: QuoteFormProps) {
     if (hasErrors(next) || !service) return;
 
     // UI only: no backend yet. Simulate a short request.
+    submittingRef.current = true;
     setSubmitting(true);
-    window.setTimeout(() => {
+    timerRef.current = window.setTimeout(() => {
+      timerRef.current = null;
+      submittingRef.current = false;
       setSubmitting(false);
       onSubmitted(service);
     }, 700);
@@ -64,6 +80,7 @@ export function QuoteForm({ initialServiceId, onSubmitted }: QuoteFormProps) {
           value={service}
           onChange={setService}
           invalid={!!errors.service}
+          describedBy={errors.service ? "quote-service-error" : undefined}
         />
       </FormField>
 
@@ -75,6 +92,7 @@ export function QuoteForm({ initialServiceId, onSubmitted }: QuoteFormProps) {
           value={name}
           onChange={(e) => setName(e.target.value)}
           aria-invalid={!!errors.name}
+          aria-describedby={errors.name ? "quote-name-error" : undefined}
           className={fieldInputClass}
         />
       </FormField>
@@ -89,6 +107,7 @@ export function QuoteForm({ initialServiceId, onSubmitted }: QuoteFormProps) {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             aria-invalid={!!errors.email}
+            aria-describedby={errors.email ? "quote-email-error" : undefined}
             className={fieldInputClass}
           />
         </FormField>
@@ -101,6 +120,7 @@ export function QuoteForm({ initialServiceId, onSubmitted }: QuoteFormProps) {
             value={phone}
             onChange={(e) => setPhone(formatPhone(e.target.value))}
             aria-invalid={!!errors.phone}
+            aria-describedby={errors.phone ? "quote-phone-error" : undefined}
             className={fieldInputClass}
           />
         </FormField>
@@ -116,6 +136,7 @@ export function QuoteForm({ initialServiceId, onSubmitted }: QuoteFormProps) {
           value={zip}
           onChange={(e) => setZip(e.target.value)}
           aria-invalid={!!errors.zip}
+          aria-describedby={errors.zip ? "quote-zip-error" : undefined}
           className={fieldInputClass}
         />
       </FormField>

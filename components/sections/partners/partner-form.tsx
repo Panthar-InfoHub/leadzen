@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { ArrowRight } from "lucide-react";
 import { toast } from "sonner";
 
@@ -62,7 +62,19 @@ export function PartnerForm() {
   const [form, setForm] = React.useState(initialForm);
   const [errors, setErrors] = React.useState<FieldErrors<Fields>>({});
   const [submitting, setSubmitting] = React.useState(false);
+  const submittingRef = React.useRef(false);
+  const timerRef = React.useRef<number | null>(null);
+  const reduce = useReducedMotion();
   const copy = COPY[role];
+
+  React.useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) {
+        window.clearTimeout(timerRef.current);
+      }
+      submittingRef.current = false;
+    };
+  }, []);
 
   const update =
     (key: keyof typeof initialForm) =>
@@ -74,6 +86,8 @@ export function PartnerForm() {
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (submittingRef.current) return;
+
     const next: FieldErrors<Fields> = {
       vertical: vertical ? undefined : "Choose a vertical.",
       name: validateRequired(form.name, "Full name"),
@@ -85,8 +99,11 @@ export function PartnerForm() {
     if (hasErrors(next)) return;
 
     // UI only: no backend yet. Simulate a short request.
+    submittingRef.current = true;
     setSubmitting(true);
-    window.setTimeout(() => {
+    timerRef.current = window.setTimeout(() => {
+      timerRef.current = null;
+      submittingRef.current = false;
       setSubmitting(false);
       setForm(initialForm);
       toast.success("Thanks, we’ll be in touch", {
@@ -124,7 +141,11 @@ export function PartnerForm() {
                 <motion.span
                   layoutId="partner-role-pill"
                   className="absolute inset-0 -z-10 rounded-full bg-ink shadow-md"
-                  transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                  transition={
+                    reduce
+                      ? { duration: 0 }
+                      : { type: "spring", stiffness: 420, damping: 34 }
+                  }
                 />
               )}
               {r.label}
@@ -140,6 +161,7 @@ export function PartnerForm() {
             value={vertical}
             onChange={setVertical}
             invalid={!!errors.vertical}
+            describedBy={errors.vertical ? "partner-vertical-error" : undefined}
           />
         </FormField>
 
@@ -152,6 +174,7 @@ export function PartnerForm() {
               value={form.name}
               onChange={update("name")}
               aria-invalid={!!errors.name}
+              aria-describedby={errors.name ? "partner-name-error" : undefined}
               className={fieldInputClass}
             />
           </FormField>
@@ -163,6 +186,7 @@ export function PartnerForm() {
               value={form.company}
               onChange={update("company")}
               aria-invalid={!!errors.company}
+              aria-describedby={errors.company ? "partner-company-error" : undefined}
               className={fieldInputClass}
             />
           </FormField>
@@ -175,6 +199,7 @@ export function PartnerForm() {
               value={form.email}
               onChange={update("email")}
               aria-invalid={!!errors.email}
+              aria-describedby={errors.email ? "partner-email-error" : undefined}
               className={fieldInputClass}
             />
           </FormField>
@@ -187,6 +212,7 @@ export function PartnerForm() {
               value={form.phone}
               onChange={update("phone")}
               aria-invalid={!!errors.phone}
+              aria-describedby={errors.phone ? "partner-phone-error" : undefined}
               className={fieldInputClass}
             />
           </FormField>

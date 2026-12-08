@@ -13,6 +13,10 @@ import { SITE } from "@/lib/site-data";
 export const metadata: Metadata = {
   title: `Sign in — ${SITE.name}`,
   description: `Sign in to your ${SITE.name} account with Google.`,
+  robots: {
+    index: false,
+    follow: false,
+  },
 };
 
 type LoginSearchParams = Promise<{

@@ -50,8 +50,8 @@ export function FinalCta() {
             Find a clearer way forward.
           </h2>
           <p className="mx-auto mt-8 max-w-xl text-lg leading-relaxed text-paper/80 sm:text-[22px] sm:leading-[1.6]">
-            Choose a service, answer a few relevant questions, then use the
-            restored quote flow to request help.
+            Choose a service, share a few essentials, and request tailored local
+            options in minutes.
           </p>
           <QuoteButton variant="cream" size="pill" className="group mt-12">
             Find your match
