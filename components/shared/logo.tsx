@@ -62,14 +62,16 @@ export function Logo({
   className,
   badgeClassName,
   preload,
+  href = "#top",
 }: {
   className?: string;
   badgeClassName?: string;
   preload?: boolean;
+  href?: string;
 }) {
   return (
     <a
-      href="#top"
+      href={href}
       aria-label={`${SITE.name} home`}
       className={cn(
         "inline-flex items-center gap-3 font-heading text-2xl tracking-[-0.03em]",

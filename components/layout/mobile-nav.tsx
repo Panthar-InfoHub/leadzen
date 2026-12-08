@@ -1,9 +1,11 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Menu } from "lucide-react";
 
 import { useLead } from "@/components/providers/lead-provider";
+import { useSession } from "@/lib/auth-client";
 import { Logo } from "@/components/shared/logo";
 import { Button } from "@/components/ui/button";
 import {
@@ -19,6 +21,7 @@ import { NAV_LINKS, SERVICES } from "@/lib/site-data";
 export function MobileNav() {
   const [open, setOpen] = React.useState(false);
   const { openQuote } = useLead();
+  const { data: session, isPending } = useSession();
 
   function pickService(id?: string) {
     setOpen(false);
@@ -88,7 +91,23 @@ export function MobileNav() {
           </nav>
         </div>
 
-        <div className="border-t border-ink/10 p-6">
+        <div className="flex flex-col gap-3 border-t border-ink/10 p-6">
+          {!isPending && (
+            <Button
+              variant="brand-outline"
+              size="pill"
+              className="w-full"
+              nativeButton={false}
+              render={
+                <Link
+                  href={session?.user ? "/dashboard" : "/login"}
+                  onClick={() => setOpen(false)}
+                />
+              }
+            >
+              {session?.user ? "Dashboard" : "Sign in"}
+            </Button>
+          )}
           <Button
             variant="brand"
             size="pill"
