@@ -20,12 +20,20 @@ import {
   type FieldErrors,
   formatPhone,
   hasErrors,
+  validateConsent,
   validateEmail,
   validatePhone,
   validateRequired,
 } from "@/lib/validation";
 
-type Fields = "vertical" | "name" | "company" | "email" | "phone";
+type Fields =
+  | "vertical"
+  | "name"
+  | "company"
+  | "email"
+  | "phone"
+  | "message"
+  | "consent";
 
 const ROLES: { value: PartnerRole; label: string }[] = [
   { value: "buyer", label: "I’m a buyer" },
@@ -60,18 +68,20 @@ export function PartnerForm() {
   const { partnerRole: role, setPartnerRole } = useLead();
   const [vertical, setVertical] = React.useState<string | null>(SERVICES[0].id);
   const [form, setForm] = React.useState(initialForm);
+  const [consentAccepted, setConsentAccepted] = React.useState(false);
+  const [website, setWebsite] = React.useState("");
   const [errors, setErrors] = React.useState<FieldErrors<Fields>>({});
+  const [formError, setFormError] = React.useState<string | null>(null);
   const [submitting, setSubmitting] = React.useState(false);
   const submittingRef = React.useRef(false);
-  const timerRef = React.useRef<number | null>(null);
+  const mountedRef = React.useRef(true);
   const reduce = useReducedMotion();
   const copy = COPY[role];
 
   React.useEffect(() => {
+    mountedRef.current = true;
     return () => {
-      if (timerRef.current !== null) {
-        window.clearTimeout(timerRef.current);
-      }
+      mountedRef.current = false;
       submittingRef.current = false;
     };
   }, []);
@@ -84,7 +94,7 @@ export function PartnerForm() {
       setForm((f) => ({ ...f, [key]: value }));
     };
 
-  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (submittingRef.current) return;
 
@@ -94,22 +104,79 @@ export function PartnerForm() {
       company: validateRequired(form.company, "Company"),
       email: validateEmail(form.email),
       phone: validatePhone(form.phone),
+      consent: validateConsent(consentAccepted),
     };
     setErrors(next);
-    if (hasErrors(next)) return;
+    setFormError(null);
+    if (hasErrors(next) || !vertical || !consentAccepted) return;
 
-    // UI only: no backend yet. Simulate a short request.
     submittingRef.current = true;
     setSubmitting(true);
-    timerRef.current = window.setTimeout(() => {
-      timerRef.current = null;
-      submittingRef.current = false;
-      setSubmitting(false);
+
+    try {
+      const response = await fetch("/api/leads/partner", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          role,
+          vertical,
+          name: form.name,
+          company: form.company,
+          email: form.email,
+          phone: form.phone,
+          message: form.message,
+          consentAccepted: true,
+          website: website || undefined,
+        }),
+      });
+
+      const payload = (await response.json().catch(() => null)) as {
+        ok?: boolean;
+        error?: string;
+        fieldErrors?: Record<string, string>;
+      } | null;
+
+      if (!mountedRef.current) return;
+
+      if (!response.ok || !payload?.ok) {
+        if (payload?.fieldErrors) {
+          setErrors({
+            vertical: payload.fieldErrors.vertical,
+            name: payload.fieldErrors.name,
+            company: payload.fieldErrors.company,
+            email: payload.fieldErrors.email,
+            phone: payload.fieldErrors.phone,
+            message: payload.fieldErrors.message,
+            consent: payload.fieldErrors.consentAccepted,
+          });
+        }
+        const message =
+          payload?.error ||
+          "We could not submit your partner inquiry right now. Please try again.";
+        setFormError(message);
+        toast.error("Submission not completed", { description: message });
+        return;
+      }
+
       setForm(initialForm);
+      setConsentAccepted(false);
+      setErrors({});
+      setFormError(null);
       toast.success("Thanks, we’ll be in touch", {
         description: `Our partnerships team will review your ${role} request within one business day.`,
       });
-    }, 800);
+    } catch {
+      if (!mountedRef.current) return;
+      const message =
+        "Unable to reach the server. Check your connection and try again.";
+      setFormError(message);
+      toast.error("Connection error", { description: message });
+    } finally {
+      submittingRef.current = false;
+      if (mountedRef.current) {
+        setSubmitting(false);
+      }
+    }
   }
 
   return (
@@ -131,6 +198,7 @@ export function PartnerForm() {
               onClick={() => {
                 setPartnerRole(r.value);
                 setErrors({});
+                setFormError(null);
               }}
               className={cn(
                 "relative z-10 rounded-full px-5 py-3 text-sm font-semibold transition-colors duration-300 sm:px-7",
@@ -155,6 +223,26 @@ export function PartnerForm() {
       </div>
 
       <form noValidate onSubmit={handleSubmit} className="mt-8 flex flex-col gap-6">
+        <input
+          type="text"
+          name="website"
+          tabIndex={-1}
+          autoComplete="off"
+          aria-hidden="true"
+          value={website}
+          onChange={(e) => setWebsite(e.target.value)}
+          className="hidden"
+        />
+
+        {formError && (
+          <div
+            role="alert"
+            className="border border-destructive/30 bg-destructive/10 px-4 py-3 text-xs leading-relaxed text-destructive"
+          >
+            {formError}
+          </div>
+        )}
+
         <FormField id="partner-vertical" label={copy.verticalLabel} error={errors.vertical}>
           <ServiceSelect
             id="partner-vertical"
@@ -218,28 +306,61 @@ export function PartnerForm() {
           </FormField>
         </div>
 
-        <FormField id="partner-message" label="How can we help?" optional>
+        <FormField
+          id="partner-message"
+          label="How can we help?"
+          error={errors.message}
+          optional
+        >
           <Textarea
             id="partner-message"
             placeholder={copy.helpPlaceholder}
             value={form.message}
             onChange={update("message")}
+            aria-invalid={!!errors.message}
+            aria-describedby={errors.message ? "partner-message-error" : undefined}
             className={`${fieldInputClass} h-auto min-h-24 py-3`}
           />
         </FormField>
+
+        <div className="flex flex-col gap-2">
+          <label
+            htmlFor="partner-consent"
+            className="flex cursor-pointer items-start gap-3 text-xs leading-relaxed text-ink/60"
+          >
+            <input
+              id="partner-consent"
+              type="checkbox"
+              checked={consentAccepted}
+              onChange={(e) => setConsentAccepted(e.target.checked)}
+              aria-invalid={!!errors.consent}
+              aria-describedby={errors.consent ? "partner-consent-error" : undefined}
+              className="mt-0.5 size-4 shrink-0 cursor-pointer rounded-none border border-ink/30 accent-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/20"
+            />
+            <span>{PARTNER_CONSENT}</span>
+          </label>
+          {errors.consent && (
+            <p
+              id="partner-consent-error"
+              role="alert"
+              className="text-xs text-destructive"
+            >
+              {errors.consent}
+            </p>
+          )}
+        </div>
 
         <Button
           type="submit"
           variant="brand"
           size="pill"
           disabled={submitting}
+          aria-busy={submitting}
           className="group self-start"
         >
           {submitting ? "Sending…" : copy.submit}
           <ArrowRight className="transition-transform group-hover:translate-x-1" />
         </Button>
-
-        <p className="text-xs leading-relaxed text-ink/60">{PARTNER_CONSENT}</p>
       </form>
     </div>
   );

@@ -12,6 +12,7 @@ const jiti = createJiti(path.join(process.cwd(), "package.json"), {
 const {
   formatPhone,
   hasErrors,
+  validateConsent,
   validateEmail,
   validatePhone,
   validateRequired,
@@ -58,5 +59,10 @@ describe("lib/validation", () => {
   it("detects error maps accurately", () => {
     assert.equal(hasErrors({ name: undefined, email: undefined }), false);
     assert.equal(hasErrors({ name: undefined, email: "Invalid" }), true);
+  });
+
+  it("validates affirmative consent acceptance", () => {
+    assert.equal(validateConsent(true), undefined);
+    assert.equal(validateConsent(false), "Please confirm your consent to continue.");
   });
 });

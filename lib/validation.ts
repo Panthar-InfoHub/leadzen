@@ -26,6 +26,10 @@ export function validateZip(value: string) {
     : "Enter a valid 5-digit ZIP code.";
 }
 
+export function validateConsent(accepted: boolean) {
+  return accepted ? undefined : "Please confirm your consent to continue.";
+}
+
 /** Formats raw input as (555) 000-0000 while typing. */
 export function formatPhone(value: string) {
   const d = value.replace(/\D/g, "").slice(0, 10);
